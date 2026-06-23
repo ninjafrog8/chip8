@@ -1,11 +1,11 @@
-# add_library(src STATIC)
+# add_library(chip8 STATIC)
 
-# target_include_directories(src PUBLIC)
+# target_include_directories(chip8 PUBLIC src)
 
-# target_link_libraries(engine PUBLIC SDL3::SDL3)
+# target_link_libraries(chip8 PUBLIC SDL2::SDL2)
 
 add_executable(application
-    "main.cpp"
+    "main.c"
 )
 
-# target_link_libraries(application PRIVATE src)
+target_link_libraries(application PRIVATE SDL2::SDL2)
