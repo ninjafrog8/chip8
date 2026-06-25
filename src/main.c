@@ -1,7 +1,13 @@
+#include "./read_instruction.h"
+#include "./state.h"
 #include <SDL.h>
 #include <stdio.h>
 
 int main(int argc, char *argv[]) {
+	struct State state;
+
+	read_instructions("test_file.txt");
+
 	SDL_Window *window;
 	SDL_Renderer *renderer;
 
