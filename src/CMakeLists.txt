@@ -8,4 +8,4 @@ add_executable(application
     "main.c"
 )
 
-target_link_libraries(application PRIVATE SDL2::SDL2)
+target_link_libraries(application PRIVATE SDL2::SDL2main SDL2::SDL2)
