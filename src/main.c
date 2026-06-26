@@ -4,9 +4,9 @@
 #include <stdio.h>
 
 int main(int argc, char *argv[]) {
-	struct State state;
+	State state;
 
-	read_instructions("test_file.txt");
+	read_instructions(&state.memory[PROGRAM_START], "test_file.txt");
 
 	SDL_Window *window;
 	SDL_Renderer *renderer;
