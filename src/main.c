@@ -1,5 +1,6 @@
 #include "./device.h"
 #include "./state.h"
+#include "instruction_set.h"
 
 int main(int argc, char *argv[]) {
 	State state = {0};
@@ -16,6 +17,9 @@ int main(int argc, char *argv[]) {
 	while (!outcome) {
 		outcome = check_aborted(&device);
 		draw(&device, state.display);
+		// todo input, etc
+
+		run_instruction(&state);
 	}
 
 	quit_device(&device);
