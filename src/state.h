@@ -12,7 +12,7 @@
 typedef struct {
 	uint8_t memory[MEMORY_SIZE];
 	// f should also not be used by programs
-	uint8_t gp_registers[16];
+	uint8_t registers[16];
 	uint16_t I_register;
 	// decrement at 60hz
 	uint8_t delay;
