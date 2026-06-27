@@ -1,5 +1,6 @@
 #pragma once
 
+#include "SDL_render.h"
 #include <SDL.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -54,15 +55,28 @@ int check_aborted(Device *device) {
 	return 0;
 }
 
-void draw(Device *device) {
+void draw(Device *device, uint64_t *screen) {
 
 	SDL_SetRenderDrawColor(device->renderer, 0x00, 0x00, 0x00, 0xFF); // Black
 	SDL_RenderClear(device->renderer);
-
-	// Draw a white rectangle
-	SDL_Rect fillRect = {100, 100, 100, 100};
 	SDL_SetRenderDrawColor(device->renderer, 0xFF, 0xFF, 0xFF, 0xFF); // White
-	SDL_RenderFillRect(device->renderer, &fillRect);
+
+	SDL_Rect rects[64 * 32];
+	int count = 0;
+
+	for (int y = 0; y < 32; y++) {
+		uint64_t row = screen[y];
+
+		for (int x = 0; x < 64; x++) {
+			int val = (row >> (63 - x)) & 0b1;
+			if (val) {
+				SDL_Rect r = {x * 10, y * 10, 10, 10};
+				rects[count++] = r;
+			}
+		}
+	}
+
+	SDL_RenderFillRects(device->renderer, &rects, count);
 
 	SDL_RenderPresent(device->renderer);
 }
