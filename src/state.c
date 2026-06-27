@@ -1,8 +1,7 @@
 #include "./state.h"
+#include "./device.h"
 #include "masks.h"
 #include <stdint.h>
-#include <stdlib.h>
-#include <time.h>
 
 // clear screen
 void CLS(State *state) {
@@ -132,10 +131,68 @@ void JP_V0(State *state, uint16_t nnn) {
 	state->_program_counter = state->registers[0x0] + nnn;
 }
 
-void init_random() {
-	srand(time(NULL));
+void RND(State *state, uint8_t Vx, uint8_t mask) {
+	uint8_t r = get_random_uint8();
+	state->registers[Vx] = r & mask;
 }
 
-void RND(State *state, uint8_t Vx, uint8_t mask) {
-	uint8_t r = rand();
+void SKP(State *state, uint8_t key_number) {
+	int pressed = (state->input & (0b1 << key_number)) >> key_number;
+	if (pressed) {
+		state->_program_counter += 2;
+	}
+}
+
+void SKNP(State *state, uint8_t key_number) {
+	int pressed = (state->input & (0b1 << key_number)) >> key_number;
+	if (!pressed) {
+		state->_program_counter += 2;
+	}
+}
+
+void LD_Vx_DT(State *state, uint8_t Vx) {
+	state->registers[Vx] = state->delay;
+}
+
+void LD_K(State *state, uint8_t Vx) {
+	state->registers[Vx] = wait_until_key_press();
+}
+
+void LD_DT_Vx(State *state, uint8_t Vx) {
+	state->delay = state->registers[Vx];
+}
+
+void LD_ST_Vx(State *state, uint8_t Vx) {
+	state->sound = state->registers[Vx];
+}
+
+void ADD_I_Vx(State *state, uint8_t Vx) {
+	state->I_register += state->registers[Vx];
+}
+
+// BCD (hundreds, decimals, digits) representation of Vx
+void LD_B_Vx(State *state, uint8_t Vx) {
+	uint8_t num = state->registers[Vx];
+	uint16_t location = state->I_register;
+	uint8_t d = num % 10;
+	uint8_t t = (num / 10) % 10;
+	uint8_t h = (num / 100) % 10;
+
+	state->memory[location] = h;
+	state->memory[location + 1] = t;
+	state->memory[location + 2] = d;
+}
+
+void LD_I_Vx(State *state, uint8_t Vx) {
+
+	for (int i = 0; i <= Vx; i++) {
+		state->memory[state->I_register + i] = state->registers[i];
+	}
+}
+
+void LD_Vx_I(State *state, uint8_t Vx) {
+
+	for (int i = 0; i <= Vx; i++) {
+		state->registers[i] = state->memory[state->I_register + i];
+	}
 }
