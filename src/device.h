@@ -12,7 +12,7 @@ typedef struct {
 	SDL_Renderer *renderer;
 } Device;
 
-int init(Device *device) {
+static inline int init(Device *device) {
 	srand(time(NULL));
 
 	if (SDL_Init(SDL_INIT_VIDEO) < 0) {
@@ -43,7 +43,7 @@ int init(Device *device) {
 	return 0;
 }
 
-int check_aborted(Device *device) {
+static inline int check_aborted(Device *device) {
 	SDL_Event e;
 
 	while (SDL_PollEvent(&e) != 0) {
@@ -55,7 +55,7 @@ int check_aborted(Device *device) {
 	return 0;
 }
 
-void draw(Device *device, uint64_t *screen) {
+static inline void draw(Device *device, uint64_t *screen) {
 
 	SDL_SetRenderDrawColor(device->renderer, 0x00, 0x00, 0x00, 0xFF); // Black
 	SDL_RenderClear(device->renderer);
@@ -81,22 +81,22 @@ void draw(Device *device, uint64_t *screen) {
 	SDL_RenderPresent(device->renderer);
 }
 
-void quit_device(Device *device) {
+static inline void quit_device(Device *device) {
 
 	SDL_DestroyRenderer(device->renderer);
 	SDL_DestroyWindow(device->window);
 	SDL_Quit();
 }
 
-uint8_t get_random_uint8() {
+static inline uint8_t get_random_uint8() {
 	return rand() % 256;
 }
 
-uint8_t wait_until_key_press() {
+static inline uint8_t wait_until_key_press() {
 	return 0;
 }
 
-void read_instructions(uint8_t *write, const char *file_name) {
+static inline void read_instructions(uint8_t *write, const char *file_name) {
 	FILE *file;
 
 	file = fopen(file_name, "r");

@@ -96,8 +96,8 @@ static inline int execute_instruction(State *state, uint16_t instruction) {
 		RND(state, XnXX(instruction), XXnn(instruction));
 		return 0;
 	case 0xD:
-		// todo
-		return -2;
+		DRW(state, XnXX(instruction), XXnX(instruction), XXXn(instruction));
+		return 0;
 	case 0xE: {
 		uint8_t end = XXnn(instruction);
 		uint8_t key = XnXX(instruction);
@@ -121,7 +121,7 @@ static inline int execute_instruction(State *state, uint16_t instruction) {
 			LD_Vx_DT(state, x);
 			return 0;
 		case 0x0A:
-			LD_Vx_K(state, x);
+			LD_K(state, x);
 			return 0;
 		case 0x15:
 			LD_DT_Vx(state, x);
@@ -155,7 +155,7 @@ static inline int execute_instruction(State *state, uint16_t instruction) {
 	return 0;
 }
 
-int run_instruction(State *state) {
+static inline int run_instruction(State *state) {
 	uint16_t instruction = state->memory[state->_program_counter++];
 	return execute_instruction(state, instruction);
 }

@@ -6,6 +6,11 @@
 
 add_executable(application
     "main.c"
+    device.h
+    instruction_set.h
+    masks.h
+    state.c
+    state.h
 )
 
 target_link_libraries(application PRIVATE SDL2::SDL2main SDL2::SDL2)

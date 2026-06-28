@@ -136,6 +136,35 @@ void RND(State *state, uint8_t Vx, uint8_t mask) {
 	state->registers[Vx] = r & mask;
 }
 
+void DRW(State *state, uint8_t Vx, uint8_t Vy, uint8_t n) {
+	uint8_t x = state->registers[Vx];
+	uint8_t y = state->registers[Vy];
+	state->registers[0xF] = 0;
+	for (int i = 0; i < n; i++) {
+		uint8_t data = state->memory[state->I_register + i];
+
+		uint8_t row = (y + i) % DISPLAY_HEIGHT;
+		// deals with overflow (wrap) and the fact width is 8
+		uint64_t sprite = 0;
+
+		if (56 - x >= 0) {
+			sprite |= ((uint64_t)data << (56 - x));
+		}
+		if (56 - x < 0) {
+			sprite |= ((uint64_t)data >> (x - 56));
+		}
+		if (120 - x < 64) {
+			sprite |= ((uint64_t)data << (120 - x));
+		}
+
+		// check if any pixels were erased (if XOR 1 and 1 = 0 to erase a pixel, must check for 1 & 1 is 1 anywhere)
+		if ((state->display[row] & sprite) != 0) {
+			state->registers[0xF] = 1;
+		}
+		state->display[row] ^= sprite;
+	}
+}
+
 void SKP(State *state, uint8_t key_number) {
 	int pressed = (state->input & (0b1 << key_number)) >> key_number;
 	if (pressed) {
@@ -168,6 +197,9 @@ void LD_ST_Vx(State *state, uint8_t Vx) {
 
 void ADD_I_Vx(State *state, uint8_t Vx) {
 	state->I_register += state->registers[Vx];
+}
+
+void LD_F_Vx(State *state, uint8_t Vx) {
 }
 
 // BCD (hundreds, decimals, digits) representation of Vx
