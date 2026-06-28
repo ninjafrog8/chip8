@@ -154,8 +154,3 @@ static inline int execute_instruction(State *state, uint16_t instruction) {
 	}
 	return 0;
 }
-
-static inline int run_instruction(State *state) {
-	uint16_t instruction = state->memory[state->_program_counter++];
-	return execute_instruction(state, instruction);
-}

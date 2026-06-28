@@ -1,6 +1,9 @@
 #pragma once
 
+#include "SDL_events.h"
+#include "SDL_keyboard.h"
 #include "SDL_render.h"
+#include "SDL_scancode.h"
 #include <SDL.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -43,7 +46,7 @@ static inline int init(Device *device) {
 	return 0;
 }
 
-static inline int check_aborted(Device *device) {
+static inline int process_events(Device *device) {
 	SDL_Event e;
 
 	while (SDL_PollEvent(&e) != 0) {
@@ -53,6 +56,42 @@ static inline int check_aborted(Device *device) {
 	}
 
 	return 0;
+}
+
+static inline uint16_t get_input() {
+	const uint8_t *keyboard = SDL_GetKeyboardState(NULL);
+	int keys[32] = {
+	    SDL_SCANCODE_8, 0x1,
+	    SDL_SCANCODE_9, 0x2,
+	    SDL_SCANCODE_0, 0x3,
+	    SDL_SCANCODE_I, 0x4,
+	    SDL_SCANCODE_O, 0x5,
+	    SDL_SCANCODE_P, 0x6,
+	    SDL_SCANCODE_K, 0x7,
+	    SDL_SCANCODE_L, 0x8,
+	    SDL_SCANCODE_SEMICOLON, 0x9,
+	    SDL_SCANCODE_M, 0xA,
+	    SDL_SCANCODE_COMMA, 0x0,
+	    SDL_SCANCODE_B, 0xB,
+	    SDL_SCANCODE_MINUS, 0xC,
+	    SDL_SCANCODE_LEFTBRACKET, 0xD,
+	    SDL_SCANCODE_APOSTROPHE, 0xE,
+	    SDL_SCANCODE_SLASH, 0xF};
+
+	uint16_t out = 0;
+
+	for (int i = 0; i < 32; i += 2) {
+		SDL_Scancode key = (SDL_Scancode)keys[i];
+		int hex = keys[i + 1];
+		int pressed = keyboard[key];
+
+		if (pressed) {
+			uint16_t mask = (uint16_t)0b1 << hex;
+			out |= mask;
+		}
+	}
+
+	return out;
 }
 
 static inline void draw(Device *device, uint64_t *screen) {
@@ -76,7 +115,7 @@ static inline void draw(Device *device, uint64_t *screen) {
 		}
 	}
 
-	SDL_RenderFillRects(device->renderer, &rects, count);
+	SDL_RenderFillRects(device->renderer, &rects[0], count);
 
 	SDL_RenderPresent(device->renderer);
 }
@@ -90,10 +129,6 @@ static inline void quit_device(Device *device) {
 
 static inline uint8_t get_random_uint8() {
 	return rand() % 256;
-}
-
-static inline uint8_t wait_until_key_press() {
-	return 0;
 }
 
 static inline void read_file(uint8_t *write, const char *file_name) {

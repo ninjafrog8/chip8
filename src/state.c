@@ -2,6 +2,7 @@
 #include "./device.h"
 #include "masks.h"
 #include <stdint.h>
+#include <sys/stat.h>
 
 // clear screen
 void CLS(State *state) {
@@ -183,8 +184,22 @@ void LD_Vx_DT(State *state, uint8_t Vx) {
 	state->registers[Vx] = state->delay;
 }
 
+// wait until input
 void LD_K(State *state, uint8_t Vx) {
-	state->registers[Vx] = wait_until_key_press();
+	uint16_t current = state->input;
+	uint16_t last = state->last_input;
+
+	uint16_t rising_edges = ~last & current;
+	if (rising_edges == 0) {
+		state->_program_counter -= 2;
+	} else {
+		for (int x = 0; x < 16; x++) {
+			if (((rising_edges >> x) & 0b1) == 1) {
+				state->registers[Vx] = (uint8_t)x;
+				return;
+			}
+		}
+	}
 }
 
 void LD_DT_Vx(State *state, uint8_t Vx) {

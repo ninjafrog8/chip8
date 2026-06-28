@@ -21,6 +21,7 @@ typedef struct {
 	uint8_t _stack_pointer;
 	uint8_t _stack[16];
 	uint16_t input;
+	uint16_t last_input;
 
 	// row first format
 	uint64_t display[DISPLAY_HEIGHT];
