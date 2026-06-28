@@ -19,7 +19,7 @@ typedef struct {
 	uint8_t sound;
 	uint16_t _program_counter;
 	uint8_t _stack_pointer;
-	uint8_t _stack[16];
+	uint16_t _stack[16];
 	uint16_t input;
 	uint16_t last_input;
 

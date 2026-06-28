@@ -142,10 +142,10 @@ static inline void read_file(uint8_t *write, const char *file_name) {
 	}
 
 	uint8_t byte;
-	int i = 0;
 	while (fread(&byte, sizeof(byte), 1, file)) {
-		write[i] = byte;
-		i += 1;
+		*write = byte;
+		// printf("%02X at %i\n", byte, (int)write);
+		write++;
 	}
 
 	fclose(file);

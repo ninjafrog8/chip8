@@ -7,7 +7,8 @@ int main(int argc, char *argv[]) {
 	State state = {0};
 	Device device = {0};
 
-	read_file(&state.memory[PROGRAM_START], "br8kout.ch8");
+	// read_file(&state.memory[PROGRAM_START], "br8kout.ch8");
+	read_file(&state.memory[PROGRAM_START], "test_file.txt");
 	state._program_counter = PROGRAM_START;
 	read_file(&state.memory[0], "src/hex_digits.bytes");
 
@@ -68,7 +69,8 @@ int main(int argc, char *argv[]) {
 		}
 		while (chip8_accum >= CHIP8_TIME_STEP) {
 
-			uint16_t instruction = state.memory[state._program_counter++];
+			uint16_t instruction = ((uint16_t)state.memory[state._program_counter] << 8) | state.memory[state._program_counter + 1];
+			state._program_counter += 2;
 			execute_instruction(&state, instruction);
 
 			chip8_accum -= CHIP8_TIME_STEP;

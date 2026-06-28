@@ -8,15 +8,17 @@
 // -1 = nonexistent instruction, 1 = error executing instruction
 static inline int execute_instruction(State *state, uint16_t instruction) {
 	uint8_t opcode = nXXX(instruction);
+	// printf("%02X\n", opcode);
 
 	switch (opcode) {
 	case 0x0:
 		if (XXnX(instruction) == 0xE) {
 			if (XXXn(instruction)) {
-				CLS(state);
+				RET(state);
 				return 0;
 			} else {
-				RET(state);
+				CLS(state);
+				return 0;
 			}
 		}
 		return -1;
@@ -30,7 +32,7 @@ static inline int execute_instruction(State *state, uint16_t instruction) {
 		SE_immediate(state, XnXX(instruction), XXnn(instruction));
 		return 0;
 	case 0x4:
-		SE_immediate(state, XnXX(instruction), XXnn(instruction));
+		SNE_immediate(state, XnXX(instruction), XXnn(instruction));
 		return 0;
 	case 0x5:
 		// todo assert
