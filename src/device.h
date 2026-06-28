@@ -96,21 +96,21 @@ static inline uint8_t wait_until_key_press() {
 	return 0;
 }
 
-static inline void read_instructions(uint8_t *write, const char *file_name) {
+static inline void read_file(uint8_t *write, const char *file_name) {
 	FILE *file;
 
-	file = fopen(file_name, "r");
+	file = fopen(file_name, "rb");
 
 	if (file == NULL) {
 		printf("The file could not open\n");
 		return;
 	}
 
-	uint16_t instruction;
+	uint8_t byte;
 	int i = 0;
-	while (fread(&instruction, sizeof(instruction), 1, file)) {
-		write[i] = instruction;
-		i += 2;
+	while (fread(&byte, sizeof(byte), 1, file)) {
+		write[i] = byte;
+		i += 1;
 	}
 
 	fclose(file);

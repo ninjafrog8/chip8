@@ -56,7 +56,7 @@ void LD_K(State *state, uint8_t Vx);
 void LD_DT_Vx(State *state, uint8_t Vx);
 void LD_ST_Vx(State *state, uint8_t Vx);
 void ADD_I_Vx(State *state, uint8_t Vx);
-void LD_F_Vx(State *state, uint8_t Vx);
+void LD_F_Vx(State *state, uint8_t hex_digit);
 void LD_B_Vx(State *state, uint8_t Vx);
 void LD_I_Vx(State *state, uint8_t Vx);
 void LD_Vx_I(State *state, uint8_t Vx);

@@ -199,7 +199,8 @@ void ADD_I_Vx(State *state, uint8_t Vx) {
 	state->I_register += state->registers[Vx];
 }
 
-void LD_F_Vx(State *state, uint8_t Vx) {
+void LD_F_Vx(State *state, uint8_t hex_digit) {
+	state->I_register = hex_digit * 5;
 }
 
 // BCD (hundreds, decimals, digits) representation of Vx
