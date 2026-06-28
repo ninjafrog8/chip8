@@ -72,50 +72,56 @@ void XOR_direct(State *state, uint8_t Vx, uint8_t Vy) {
 
 void ADD_direct(State *state, uint8_t Vx, uint8_t Vy) {
 	uint16_t sum = state->registers[Vx] + state->registers[Vy];
+	state->registers[Vx] = (uint8_t)sum;
 	if (sum > 0xFF) {
 		state->registers[0xF] = 1;
 	} else {
 		state->registers[0xF] = 0;
 	}
-	state->registers[Vx] = XXnn(sum);
 }
 
 void SUB_direct(State *state, uint8_t Vx, uint8_t Vy) {
+	uint8_t flag;
 	if (state->registers[Vx] > state->registers[Vy]) {
-		state->registers[0xF] = 1;
+		flag = 1;
 	} else {
-		state->registers[0xF] = 0;
+		flag = 0;
 	}
-	uint8_t sub = state->registers[Vx] - state->registers[Vy];
-	state->registers[Vx] = sub;
+	state->registers[Vx] = state->registers[Vx] - state->registers[Vy];
+	state->registers[0xF] = flag;
 }
 
 void SHR(State *state, uint8_t Vx) {
+	uint8_t flag;
 	if ((state->registers[Vx] & 0b1) == 0b1) {
-		state->registers[0xF] = 1;
+		flag = 1;
 	} else {
-		state->registers[0xF] = 0;
+		flag = 0;
 	}
 	state->registers[Vx] = state->registers[Vx] >> 1;
+	state->registers[0xF] = flag;
 }
 
 void SUBN(State *state, uint8_t Vx, uint8_t Vy) {
+	uint8_t flag;
 	if (state->registers[Vy] > state->registers[Vx]) {
-		state->registers[0xF] = 1;
+		flag = 1;
 	} else {
-		state->registers[0xF] = 0;
+		flag = 0;
 	}
-	uint8_t sub = state->registers[Vy] - state->registers[Vx];
-	state->registers[Vx] = sub;
+	state->registers[Vx] = state->registers[Vy] - state->registers[Vx];
+	state->registers[0xF] = flag;
 }
 
 void SHL(State *state, uint8_t Vx) {
+	uint8_t flag;
 	if ((state->registers[Vx] >> 7) == 0b1) {
-		state->registers[0xF] = 1;
+		flag = 1;
 	} else {
-		state->registers[0xF] = 0;
+		flag = 0;
 	}
 	state->registers[Vx] = state->registers[Vx] << 1;
+	state->registers[0xF] = flag;
 }
 
 void SNE_direct(State *state, uint8_t Vx, uint8_t Vy) {
@@ -166,14 +172,16 @@ void DRW(State *state, uint8_t Vx, uint8_t Vy, uint8_t n) {
 	}
 }
 
-void SKP(State *state, uint8_t key_number) {
+void SKP(State *state, uint8_t Vx) {
+	uint8_t key_number = state->registers[Vx];
 	int pressed = (state->input & (0b1 << key_number)) >> key_number;
 	if (pressed) {
 		state->_program_counter += 2;
 	}
 }
 
-void SKNP(State *state, uint8_t key_number) {
+void SKNP(State *state, uint8_t Vx) {
+	uint8_t key_number = state->registers[Vx];
 	int pressed = (state->input & (0b1 << key_number)) >> key_number;
 	if (!pressed) {
 		state->_program_counter += 2;
@@ -214,8 +222,8 @@ void ADD_I_Vx(State *state, uint8_t Vx) {
 	state->I_register += state->registers[Vx];
 }
 
-void LD_F_Vx(State *state, uint8_t hex_digit) {
-	state->I_register = hex_digit * 5;
+void LD_F_Vx(State *state, uint8_t Vx) {
+	state->I_register = state->registers[Vx] * 5;
 }
 
 // BCD (hundreds, decimals, digits) representation of Vx
