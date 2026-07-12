@@ -8,7 +8,7 @@ int main(int argc, char *argv[]) {
 	Device device = {0};
 
 	// read_file(&state.memory[PROGRAM_START], "br8kout.ch8");
-	read_file(&state.memory[PROGRAM_START], "br8kout.ch8");
+	read_file(&state.memory[PROGRAM_START], "Space Invaders [David Winter].ch8");
 	state._program_counter = PROGRAM_START;
 	read_file(&state.memory[0], "src/hex_digits.bytes");
 
