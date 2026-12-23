@@ -8,17 +8,42 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 typedef struct {
 	SDL_Window *window;
 	SDL_Renderer *renderer;
+	SDL_AudioDeviceID audio;
 } Device;
+
+static inline void audio_callback(void *userdata, Uint8 *stream, int len) {
+	static int phase = 0;
+
+	const double SOUND_FREQUENCY = 500;
+
+	int num_samples = len / sizeof(int16_t);
+
+	int period = 44100 / SOUND_FREQUENCY;
+	int half_wave = period / 2;
+
+	for (int i = 0; i < num_samples; i++) {
+
+		int16_t val = -3000;
+		if (phase >= half_wave) {
+			val = 3000;
+		}
+		stream[2 * i] = val & 0xFF;
+		stream[2 * i + 1] = (val >> 8) & 0xFF;
+
+		phase = (phase + 1) % period;
+	}
+}
 
 static inline int init(Device *device) {
 	srand(time(NULL));
 
-	if (SDL_Init(SDL_INIT_VIDEO) < 0) {
+	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) < 0) {
 		printf("SDL could not initialize! SDL_Error: %s\n", SDL_GetError());
 		return 1;
 	}
@@ -43,6 +68,19 @@ static inline int init(Device *device) {
 		SDL_Quit();
 		return 1;
 	}
+
+	SDL_AudioSpec want = {0};
+	want.freq = 44100;
+	want.format = AUDIO_S16SYS;
+	want.channels = 1;
+	want.samples = 512;
+	want.callback = audio_callback;
+	want.userdata = NULL;
+
+	SDL_AudioDeviceID audio_device = SDL_OpenAudioDevice(NULL, 0, &want, NULL, 0);
+
+	device->audio = audio_device;
+
 	return 0;
 }
 

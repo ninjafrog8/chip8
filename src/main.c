@@ -31,27 +31,31 @@ int main(int argc, char *argv[]) {
 	const double CHIP8_TIME_STEP = 1.0 / 500.0;
 	const double DISPLAY_INPUT_TIMER_STEP = 1.0 / 60.0;
 	double chip8_accum = 0.0;
-	double etc_accum = 0.0;
+	double time_accum = 0.0;
 
 	while (!outcome) {
 		current_counter = SDL_GetPerformanceCounter();
 		double delta_time = (double)(current_counter - last_counter) / (double)count_frequency;
 		chip8_accum += delta_time;
-		etc_accum += delta_time;
+		time_accum += delta_time;
 
 		draw(&device, state.display);
 		outcome = process_events(&device);
 		state.input = get_input();
+		if (state.sound > 0) {
+			SDL_PauseAudioDevice(device.audio, 0);
+		} else {
+			SDL_PauseAudioDevice(device.audio, 1);
+		}
 
-		// todo input, time, sound, delay, etc
-		while (etc_accum >= DISPLAY_INPUT_TIMER_STEP) {
+		while (time_accum >= DISPLAY_INPUT_TIMER_STEP) {
 			if (state.delay > 0) {
 				state.delay--;
 			}
 			if (state.sound > 0) {
 				state.sound--;
 			}
-			etc_accum -= DISPLAY_INPUT_TIMER_STEP;
+			time_accum -= DISPLAY_INPUT_TIMER_STEP;
 		}
 		while (chip8_accum >= CHIP8_TIME_STEP) {
 
@@ -64,6 +68,7 @@ int main(int argc, char *argv[]) {
 		}
 
 		last_counter = current_counter;
+		SDL_Delay(1);
 	}
 
 	quit_device(&device);
