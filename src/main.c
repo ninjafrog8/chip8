@@ -41,7 +41,6 @@ int main(int argc, char *argv[]) {
 
 		draw(&device, state.display);
 		outcome = process_events(&device);
-		state.last_input = state.input;
 		state.input = get_input();
 
 		// todo input, time, sound, delay, etc
@@ -59,6 +58,7 @@ int main(int argc, char *argv[]) {
 			uint16_t instruction = ((uint16_t)state.memory[state._program_counter] << 8) | state.memory[state._program_counter + 1];
 			state._program_counter += 2;
 			execute_instruction(&state, instruction);
+			state.last_input = state.input;
 
 			chip8_accum -= CHIP8_TIME_STEP;
 		}
