@@ -7,8 +7,14 @@ int main(int argc, char *argv[]) {
 	State state = {0};
 	Device device = {0};
 
-	// read_file(&state.memory[PROGRAM_START], "br8kout.ch8");
-	read_file(&state.memory[PROGRAM_START], "Space Invaders [David Winter].ch8");
+	if (argc < 2) {
+		printf("Usage: %s <program_name>\n", argv[0]);
+		return 1;
+	}
+
+	char program_path[256];
+	snprintf(program_path, sizeof(program_path), "programs/%s", argv[1]);
+	read_file(&state.memory[PROGRAM_START], program_path);
 	state._program_counter = PROGRAM_START;
 	read_file(&state.memory[0], "src/hex_digits.bytes");
 
