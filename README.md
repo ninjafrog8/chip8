@@ -8,3 +8,5 @@ Run using
 
 Requires C/C++ build tools and make/cmake
 
+## License
+Licensed under the zlib License
