@@ -16,7 +16,7 @@ build:
 rebuild: clean reload build
 
 run:
-	$(EXE_PATH)
+	$(EXE_PATH) $(ARGS)
 
 clean:
 	ninja -C $(BUILD_DIR) -t clean
